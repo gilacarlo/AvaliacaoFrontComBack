@@ -58,6 +58,7 @@ async function buscarTodos() {
     }
 
     renderizarLista(data.movimentacoes)
+    renderizarEstoque(data.estoques)
 }
 
 async function buscarPorId() {
@@ -75,6 +76,7 @@ async function buscarPorId() {
     }
 
     renderizarLista([data.movimentacao])
+    renderizarEstoque(data.estoques)
     preencherFormulario(data.movimentacao)
 }
 
@@ -139,6 +141,24 @@ function renderizarLista(movimentacoes) {
     })
 }
 
+function renderizarEstoque(estoques = []) {
+    const lista = document.getElementById('listaEstoque')
+    lista.innerHTML = ''
+
+    if (estoques.length === 0) {
+        const li = document.createElement('li')
+        li.innerText = 'Nenhum produto em estoque.'
+        lista.appendChild(li)
+        return
+    }
+
+    estoques.forEach(({ produto, saldo }) => {
+        const li = document.createElement('li')
+        li.innerText = `Produto: ${produto} | Saldo atual: ${saldo}`
+        lista.appendChild(li)
+    })
+}
+
 function preencherFormulario(movimentacao) {
     document.getElementById('id').value = movimentacao.id
     document.getElementById('produto').value = movimentacao.produto
@@ -154,3 +174,5 @@ function limparFormulario() {
     document.getElementById('quantidade').value = ''
     document.getElementById('responsavel').value = ''
 }
+
+buscarTodos()

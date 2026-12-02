@@ -11,6 +11,31 @@ const frontendDirectory = path.resolve(currentDirectory, '../front')
 app.use(express.json())
 app.use(cors())
 
+function calcularEstoque(movimentacoes = db) {
+    const saldos = new Map()
+
+    movimentacoes.forEach(({ produto, tipo, quantidade }) => {
+        const variacao = tipo === 'E' ? quantidade : -quantidade
+        saldos.set(produto, (saldos.get(produto) || 0) + variacao)
+    })
+
+    return Array.from(saldos, ([produto, saldo]) => ({ produto, saldo }))
+}
+
+function validarEstoque(movimentacoes, res) {
+    const estoqueInsuficiente = calcularEstoque(movimentacoes)
+        .find(({ saldo }) => saldo < 0)
+
+    if (estoqueInsuficiente) {
+        res.status(409).json({
+            message: `Estoque insuficiente para o produto "${estoqueInsuficiente.produto}". Saldo resultante: ${estoqueInsuficiente.saldo}.`
+        })
+        return false
+    }
+
+    return true
+}
+
 // C
 app.post('/api/v1/movimentacao', (req, res) => {
     const id = String(req.body.id ?? '').trim()
@@ -31,6 +56,10 @@ app.post('/api/v1/movimentacao', (req, res) => {
     }
 
     const movimentacao = { id, produto, tipo, quantidade, responsavel }
+    if (!validarEstoque([...db, movimentacao], res)) {
+        return
+    }
+
     db.push(movimentacao)
 
     return res.status(201).json({
@@ -41,7 +70,7 @@ app.post('/api/v1/movimentacao', (req, res) => {
 
 // R
 app.get('/api/v1/movimentacoes', (req, res) => {
-    res.json({ movimentacoes: db })
+    res.json({ movimentacoes: db, estoques: calcularEstoque() })
 })
 
 // R
@@ -52,7 +81,7 @@ app.get('/api/v1/movimentacao/:id', (req, res) => {
         return res.status(404).json({ message: 'Movimentação não encontrada.' })
     }
 
-    return res.json({ movimentacao })
+    return res.json({ movimentacao, estoques: calcularEstoque() })
 })
 
 // U
@@ -76,11 +105,20 @@ app.put('/api/v1/movimentacao/:id', (req, res) => {
         })
     }
 
-    db[index] = { id, produto, tipo, quantidade, responsavel }
+    const movimentacao = { id, produto, tipo, quantidade, responsavel }
+    const movimentacoesAtualizadas = db.map((item, itemIndex) =>
+        itemIndex === index ? movimentacao : item
+    )
+
+    if (!validarEstoque(movimentacoesAtualizadas, res)) {
+        return
+    }
+
+    db[index] = movimentacao
 
     return res.json({
         message: 'Movimentação atualizada com sucesso.',
-        movimentacao: db[index]
+        movimentacao
     })
 })
 
@@ -90,6 +128,11 @@ app.delete('/api/v1/movimentacao/:id', (req, res) => {
 
     if (index === -1) {
         return res.status(404).json({ message: 'Movimentação não encontrada.' })
+    }
+
+    const movimentacoesAtualizadas = db.filter((_, itemIndex) => itemIndex !== index)
+    if (!validarEstoque(movimentacoesAtualizadas, res)) {
+        return
     }
 
     db.splice(index, 1)

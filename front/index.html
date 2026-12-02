@@ -68,7 +68,17 @@
             <span>ESTOQUE ATUAL</span>
             <h2>Saldo por produto</h2>
         </div>
-        <ul id="listaEstoque"></ul>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Saldo atual</th>
+                    </tr>
+                </thead>
+                <tbody id="corpoEstoque"></tbody>
+            </table>
+        </div>
     </section>
 
     <section>
@@ -76,7 +86,20 @@
             <span>REGISTROS</span>
             <h2>Lista de movimentações</h2>
         </div>
-        <ul id="listaUsuarios"></ul>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Produto</th>
+                        <th>Tipo</th>
+                        <th>Quantidade</th>
+                        <th>Responsável</th>
+                    </tr>
+                </thead>
+                <tbody id="corpoMovimentacoes"></tbody>
+            </table>
+        </div>
     </section>
     
 </main>

@@ -124,38 +124,63 @@ async function deletar() {
 }
 
 function renderizarLista(movimentacoes) {
-    const lista = document.getElementById('listaUsuarios')
-    lista.innerHTML = ''
+    const corpo = document.getElementById('corpoMovimentacoes')
+    corpo.innerHTML = ''
 
     if (movimentacoes.length === 0) {
-        const li = document.createElement('li')
-        li.innerText = 'Nenhuma movimentação cadastrada.'
-        lista.appendChild(li)
+        const linha = document.createElement('tr')
+        const celula = document.createElement('td')
+        celula.colSpan = 5
+        celula.textContent = 'Nenhuma movimentação cadastrada.'
+        linha.appendChild(celula)
+        corpo.appendChild(linha)
         return
     }
 
     movimentacoes.forEach((movimentacao) => {
-        const li = document.createElement('li')
-        li.innerText = `ID: ${movimentacao.id} | Produto: ${movimentacao.produto} | Tipo: ${movimentacao.tipo === 'E' ? 'Entrada' : 'Saída'} | Quantidade: ${movimentacao.quantidade} | Responsável: ${movimentacao.responsavel}`
-        lista.appendChild(li)
+        const linha = document.createElement('tr')
+        const valores = [
+            movimentacao.id,
+            movimentacao.produto,
+            movimentacao.tipo === 'E' ? 'Entrada' : 'Saída',
+            movimentacao.quantidade,
+            movimentacao.responsavel
+        ]
+
+        valores.forEach((valor) => {
+            const celula = document.createElement('td')
+            celula.textContent = valor
+            linha.appendChild(celula)
+        })
+
+        corpo.appendChild(linha)
     })
 }
 
 function renderizarEstoque(estoques = []) {
-    const lista = document.getElementById('listaEstoque')
-    lista.innerHTML = ''
+    const corpo = document.getElementById('corpoEstoque')
+    corpo.innerHTML = ''
 
     if (estoques.length === 0) {
-        const li = document.createElement('li')
-        li.innerText = 'Nenhum produto em estoque.'
-        lista.appendChild(li)
+        const linha = document.createElement('tr')
+        const celula = document.createElement('td')
+        celula.colSpan = 2
+        celula.textContent = 'Nenhum produto em estoque.'
+        linha.appendChild(celula)
+        corpo.appendChild(linha)
         return
     }
 
     estoques.forEach(({ produto, saldo }) => {
-        const li = document.createElement('li')
-        li.innerText = `Produto: ${produto} | Saldo atual: ${saldo}`
-        lista.appendChild(li)
+        const linha = document.createElement('tr')
+        const valores = [produto, saldo]
+
+        valores.forEach((valor) => {
+            const celula = document.createElement('td')
+            celula.textContent = valor
+            linha.appendChild(celula)
+        })
+        corpo.appendChild(linha)
     })
 }
 
@@ -174,5 +199,3 @@ function limparFormulario() {
     document.getElementById('quantidade').value = ''
     document.getElementById('responsavel').value = ''
 }
-
-buscarTodos()
